@@ -1,8 +1,8 @@
-# Design Document: Dinner AI Showcase
+# Design Document: Kiro Maitre D' - Dinner AI Showcase
 
 ## Overview
 
-The Dinner AI Showcase is a mobile-first single-page web application built with React and TypeScript. Guests at an exclusive CEO dinner in Vietnam scan a QR code to open the app, photograph dishes using the device camera, and receive AI-powered analysis including ingredient breakdowns, nutritional data, and health insights. An animated Kiro ghost avatar delivers a brief voice summary using text-to-speech.
+The Kiro Maitre D' - Dinner AI Showcase is a mobile-first single-page web application built with React and TypeScript. Guests at an exclusive CEO dinner in Vietnam scan a QR code to open the app, photograph dishes using the device camera, and receive AI-powered analysis including ingredient breakdowns, nutritional data, and health insights. An animated Kiro ghost avatar delivers a brief voice summary using text-to-speech.
 
 The architecture follows a client-heavy approach: a React SPA handles camera capture, UI rendering, avatar animation, and TTS playback, while a lightweight backend API proxies requests to an AI vision model (Amazon Bedrock / Claude) for dish analysis. The dinner menu is pre-loaded as structured JSON and sent as context alongside each photo to improve recognition accuracy.
 

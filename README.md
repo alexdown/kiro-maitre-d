@@ -1,4 +1,4 @@
-# Dinner AI Showcase
+# Kiro Maitre D' - Dinner AI Showcase
 
 A mobile-first web app for an exclusive CEO dinner event in Vietnam. Guests scan a QR code, photograph dishes with their phone camera, and receive AI-powered analysis — ingredient breakdowns, nutritional info, health insights, and a sarcastic voice summary delivered by an animated Kiro ghost avatar.
 

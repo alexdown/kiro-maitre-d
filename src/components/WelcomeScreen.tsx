@@ -13,7 +13,7 @@ export function WelcomeScreen({ onStartCamera }: WelcomeScreenProps) {
           <KiroLogo size={96} />
         </div>
 
-        <h1 style={styles.title}>Dinner AI</h1>
+        <h1 style={styles.title}>Kiro Maitre D'</h1>
         <p style={styles.subtitle}>
           Snap a photo of your dish and let AI reveal its secrets
         </p>

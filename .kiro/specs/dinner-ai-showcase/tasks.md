@@ -1,4 +1,4 @@
-# Implementation Plan: Dinner AI Showcase
+# Implementation Plan: Kiro Maitre D' - Dinner AI Showcase
 
 ## Overview
 

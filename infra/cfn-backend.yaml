@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Dinner AI Showcase - Backend API (Lambda + HTTP API Gateway)
+Description: Kiro Maitre D' - Dinner AI Showcase - Backend API (Lambda + HTTP API Gateway)
 
 Parameters:
   S3BucketName:

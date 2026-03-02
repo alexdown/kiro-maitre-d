@@ -38,7 +38,7 @@ describe('WelcomeScreen', () => {
 
   it('renders title and subtitle text', () => {
     render(<WelcomeScreen onStartCamera={() => {}} />);
-    expect(screen.getByText('Dinner AI')).toBeInTheDocument();
+    expect(screen.getByText("Kiro Maitre D'")).toBeInTheDocument();
     expect(screen.getByText(/snap a photo/i)).toBeInTheDocument();
   });
 
