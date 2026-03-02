@@ -1,0 +1,150 @@
+/*
+ * Global Dark Theme — Dinner AI Showcase
+ * Elegant fine-dining palette with gold/warm accents.
+ * Components can reference these variables for consistency.
+ */
+
+/* ===== Color Palette ===== */
+:root {
+  /* Backgrounds */
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #1a1a2e;
+  --bg-tertiary: #16213e;
+  --bg-gradient: linear-gradient(160deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+
+  /* Surface / card colors */
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --surface-border: rgba(255, 255, 255, 0.08);
+
+  /* Gold / warm accents */
+  --accent-gold: #d4a843;
+  --accent-gold-light: #e8c36a;
+  --accent-gradient: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+  --accent-glow: rgba(212, 168, 67, 0.35);
+
+  /* Text */
+  --text-primary: #f5f0e8;
+  --text-secondary: rgba(245, 240, 232, 0.8);
+  --text-muted: rgba(245, 240, 232, 0.55);
+
+  /* Semantic */
+  --error: rgba(180, 60, 60, 0.92);
+  --success: #85b77b;
+
+  /* Category accent colors (ingredients) */
+  --cat-protein: #e8a87c;
+  --cat-vegetable: #85b77b;
+  --cat-grain: #d4a843;
+  --cat-dairy: #c9b8e8;
+  --cat-spice: #e07b5a;
+  --cat-sauce: #c8886e;
+  --cat-other: #a0a0a0;
+}
+
+/* ===== Typography Scale ===== */
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.75rem;   /* 12px */
+  --font-size-sm: 0.875rem;  /* 14px */
+  --font-size-base: 1rem;    /* 16px */
+  --font-size-md: 1.125rem;  /* 18px */
+  --font-size-lg: 1.375rem;  /* 22px */
+  --font-size-xl: 1.625rem;  /* 26px */
+  --font-size-2xl: 2rem;     /* 32px */
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.7;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/* ===== Transition Tokens ===== */
+:root {
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.4s ease-out;
+  --transition-spring: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ===== Utility Classes — Transitions & Animations ===== */
+.fade-in {
+  animation: fadeIn var(--transition-slow) both;
+}
+
+.slide-up {
+  animation: slideUp var(--transition-slow) both;
+}
+
+.scale-in {
+  animation: scaleIn var(--transition-spring) both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ===== Base Scrolling & Mobile Layout ===== */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure full analysis content is scrollable, never clipped (Req 5.5) */
+body {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===== iOS Safe Area Support ===== */
+/* Pad content away from notch / home indicator on modern iPhones (Req 1.3) */
+#root {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ===== Responsive — prevent horizontal overflow ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== Mobile Breakpoints ===== */
+
+/* Small phones (320px, e.g. iPhone SE) */
+@media screen and (max-width: 359px) {
+  :root {
+    --font-size-xl: 1.375rem;
+    --font-size-2xl: 1.625rem;
+  }
+}
+
+/* Standard phones (360–414px) */
+@media screen and (max-width: 414px) {
+  body {
+    font-size: var(--font-size-base, 16px);
+  }
+}
