@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import './App.css';
-import type { AppState, DishPhoto, DishAnalysis, MenuItem } from './types';
+import type { AppState, DishPhoto, DishAnalysis, PersonAnalysis, AnalysisMode, MenuItem } from './types';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { CameraModule } from './components/CameraModule';
 import { ResultsDisplay } from './components/ResultsDisplay';
@@ -8,6 +8,7 @@ import { AIAvatar } from './components/AIAvatar';
 
 const INITIAL_STATE: AppState = {
   phase: 'welcome',
+  analysisMode: 'food',
   menu: [],
   menuLoaded: false,
   currentPhoto: null,
@@ -27,6 +28,16 @@ async function fetchMenu(): Promise<MenuItem[]> {
 
 async function analyzePhoto(photo: DishPhoto): Promise<DishAnalysis> {
   const res = await fetch(`${API_BASE}/api/analyze`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageData: photo.imageData }),
+  });
+  if (!res.ok) throw new Error(`Analysis failed: ${res.status}`);
+  return res.json();
+}
+
+async function analyzePersonPhoto(photo: DishPhoto): Promise<PersonAnalysis> {
+  const res = await fetch(`${API_BASE}/api/analyze-person`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ imageData: photo.imageData }),
@@ -78,13 +89,19 @@ function App() {
     setState((s) => ({ ...s, phase: 'camera', error: null }));
   }, []);
 
+  const handleModeChange = useCallback((mode: AnalysisMode) => {
+    setState((s) => ({ ...s, analysisMode: mode }));
+  }, []);
+
   const handlePhotoCapture = useCallback(async (photo: DishPhoto) => {
     setState((s) => ({ ...s, phase: 'analyzing', currentPhoto: photo, error: null }));
+
+    const analyzeFn = state.analysisMode === 'people' ? analyzePersonPhoto : analyzePhoto;
 
     // Auto-retry once on network error, then show error
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const analysis = await analyzePhoto(photo);
+        const analysis = await analyzeFn(photo);
         setState((s) => ({ ...s, phase: 'results', currentAnalysis: analysis, error: null }));
         return;
       } catch {
@@ -103,7 +120,7 @@ function App() {
         retryable: true,
       },
     }));
-  }, []);
+  }, [state.analysisMode]);
 
   const handleCameraError = useCallback((message: string) => {
     setState((s) => ({
@@ -147,6 +164,10 @@ function App() {
     }));
   }, []);
 
+  const analyzeAnotherText = state.analysisMode === 'people'
+    ? '📸 Analyze Another Person'
+    : '📸 Analyze Another Dish';
+
   return (
     <div className="app-container" data-testid="app-container">
       {/* Error overlay */}
@@ -168,7 +189,11 @@ function App() {
 
       {/* Phase: Welcome */}
       {state.phase === 'welcome' && (
-        <WelcomeScreen onStartCamera={handleStartCamera} />
+        <WelcomeScreen
+          onStartCamera={handleStartCamera}
+          mode={state.analysisMode}
+          onModeChange={handleModeChange}
+        />
       )}
 
       {/* Phase: Camera */}
@@ -179,7 +204,7 @@ function App() {
       {/* Phase: Analyzing */}
       {state.phase === 'analyzing' && (
         <div className="analyzing-container" data-testid="analyzing-loader">
-          <ResultsDisplay analysis={null as unknown as DishAnalysis} isLoading={true} />
+          <ResultsDisplay analysis={null as unknown as DishAnalysis} isLoading={true} mode={state.analysisMode} />
         </div>
       )}
 
@@ -190,14 +215,14 @@ function App() {
             analysis={state.currentAnalysis}
             onPlaybackComplete={handlePlaybackComplete}
           />
-          <ResultsDisplay analysis={state.currentAnalysis} isLoading={false} />
+          <ResultsDisplay analysis={state.currentAnalysis} isLoading={false} mode={state.analysisMode} />
           <button
             className="analyze-another-button"
             onClick={handleAnalyzeAnother}
             data-testid="analyze-another-button"
             type="button"
           >
-            📸 Analyze Another Dish
+            {analyzeAnotherText}
           </button>
         </div>
       )}

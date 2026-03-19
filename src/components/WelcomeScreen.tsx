@@ -1,10 +1,23 @@
+import type { AnalysisMode } from '../types';
 import { KiroLogo } from './KiroLogo';
 
 export interface WelcomeScreenProps {
   onStartCamera: () => void;
+  mode: AnalysisMode;
+  onModeChange: (mode: AnalysisMode) => void;
 }
 
-export function WelcomeScreen({ onStartCamera }: WelcomeScreenProps) {
+const SUBTITLE_TEXT: Record<AnalysisMode, string> = {
+  food: 'Snap a photo of your dish and let AI reveal its secrets',
+  people: 'Take a photo of someone and let AI judge their hairstyle',
+};
+
+const CTA_TEXT: Record<AnalysisMode, string> = {
+  food: 'Start Camera',
+  people: 'Start Camera',
+};
+
+export function WelcomeScreen({ onStartCamera, mode, onModeChange }: WelcomeScreenProps) {
   return (
     <div style={styles.container} data-testid="welcome-screen">
       <div style={styles.content}>
@@ -14,9 +27,35 @@ export function WelcomeScreen({ onStartCamera }: WelcomeScreenProps) {
         </div>
 
         <h1 style={styles.title}>Kiro Maitre D'</h1>
-        <p style={styles.subtitle}>
-          Snap a photo of your dish and let AI reveal its secrets
+        <p style={styles.subtitle} data-testid="welcome-subtitle">
+          {SUBTITLE_TEXT[mode]}
         </p>
+
+        {/* Mode Toggle */}
+        <div style={styles.toggleContainer} data-testid="mode-toggle">
+          <button
+            style={{
+              ...styles.toggleOption,
+              ...(mode === 'food' ? styles.toggleOptionActive : {}),
+            }}
+            onClick={() => onModeChange('food')}
+            data-testid="mode-toggle-food"
+            type="button"
+          >
+            🍽️ Food Mode
+          </button>
+          <button
+            style={{
+              ...styles.toggleOption,
+              ...(mode === 'people' ? styles.toggleOptionActive : {}),
+            }}
+            onClick={() => onModeChange('people')}
+            data-testid="mode-toggle-people"
+            type="button"
+          >
+            💇 People Mode
+          </button>
+        </div>
 
         <button
           style={styles.ctaButton}
@@ -24,7 +63,7 @@ export function WelcomeScreen({ onStartCamera }: WelcomeScreenProps) {
           data-testid="start-camera-button"
           type="button"
         >
-          📸 Start Camera
+          📸 {CTA_TEXT[mode]}
         </button>
       </div>
     </div>
@@ -72,6 +111,31 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#b0b0b0',
     margin: '0 0 2.5rem',
     lineHeight: 1.5,
+  },
+  toggleContainer: {
+    display: 'flex',
+    gap: '4px',
+    marginBottom: '1.5rem',
+    padding: '4px',
+    background: 'rgba(255, 255, 255, 0.06)',
+    borderRadius: '1.5rem',
+    border: '1px solid rgba(200, 170, 100, 0.15)',
+  },
+  toggleOption: {
+    padding: '0.5rem 1.2rem',
+    fontSize: '0.85rem',
+    fontWeight: 500,
+    color: 'rgba(245, 240, 232, 0.6)',
+    background: 'transparent',
+    border: 'none',
+    borderRadius: '1.2rem',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+  },
+  toggleOptionActive: {
+    color: '#0d0d0d',
+    background: 'linear-gradient(135deg, #d4a843, #e8c36a)',
+    fontWeight: 600,
   },
   ctaButton: {
     padding: '0.9rem 2.4rem',

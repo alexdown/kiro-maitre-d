@@ -1,12 +1,12 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import type { DishAnalysis } from '../types';
+import type { AnalysisResult } from '../types';
 import { createVoiceEngine, type VoiceEngine } from '../services/voiceEngine';
 import { togglePause } from './aiAvatarUtils';
 import type { AIAvatarState } from './aiAvatarUtils';
 import { KiroLogo } from './KiroLogo';
 
 export interface AIAvatarProps {
-  analysis: DishAnalysis | null;
+  analysis: AnalysisResult | null;
   onPlaybackComplete: () => void;
 }
 
@@ -23,7 +23,7 @@ function KiroGhostImage({ speaking }: { speaking: boolean }) {
 export function AIAvatar({ analysis, onPlaybackComplete }: AIAvatarProps) {
   const [state, setState] = useState<AIAvatarState>({ phase: 'hidden', isPaused: false });
   const [ttsSupported, setTtsSupported] = useState(true);
-  const [activeAnalysis, setActiveAnalysis] = useState<DishAnalysis | null>(null);
+  const [activeAnalysis, setActiveAnalysis] = useState<AnalysisResult | null>(null);
   const voiceRef = useRef<VoiceEngine | null>(null);
   const enterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

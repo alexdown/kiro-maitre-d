@@ -4,7 +4,7 @@ import App from './App';
 const MOCK_MENU = [
   {
     id: 'dish-001',
-    dishName: 'Phở Bò',
+    dishName: 'Pho Bo',
     description: 'Vietnamese beef pho',
     ingredients: ['rice noodles', 'beef'],
     cookingMethods: ['simmered'],
@@ -150,5 +150,58 @@ describe('App', () => {
     expect(screen.queryByText(/login/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sign in/i)).not.toBeInTheDocument();
     expect(screen.getByTestId('welcome-screen')).toBeInTheDocument();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Mode Toggle Tests                                                  */
+  /* ------------------------------------------------------------------ */
+
+  it('renders the mode toggle on the welcome screen', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(MOCK_MENU), { status: 200 })
+    );
+
+    render(<App />);
+    expect(screen.getByTestId('mode-toggle')).toBeInTheDocument();
+  });
+
+  it('defaults to food mode', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(MOCK_MENU), { status: 200 })
+    );
+
+    render(<App />);
+    expect(screen.getByTestId('welcome-subtitle')).toHaveTextContent(
+      'Snap a photo of your dish and let AI reveal its secrets'
+    );
+  });
+
+  it('switches to people mode when People Mode toggle is clicked', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(MOCK_MENU), { status: 200 })
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByTestId('mode-toggle-people'));
+
+    expect(screen.getByTestId('welcome-subtitle')).toHaveTextContent(
+      'Take a photo of someone and let AI judge their hairstyle'
+    );
+  });
+
+  it('switches back to food mode when Food Mode toggle is clicked', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(MOCK_MENU), { status: 200 })
+    );
+
+    render(<App />);
+    // Switch to people first
+    fireEvent.click(screen.getByTestId('mode-toggle-people'));
+    // Switch back to food
+    fireEvent.click(screen.getByTestId('mode-toggle-food'));
+
+    expect(screen.getByTestId('welcome-subtitle')).toHaveTextContent(
+      'Snap a photo of your dish and let AI reveal its secrets'
+    );
   });
 });

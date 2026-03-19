@@ -1,8 +1,11 @@
-import type { DishAnalysis, Ingredient } from '../types';
+import type { DishAnalysis, Ingredient, AnalysisResult, AnalysisMode } from '../types';
+import { isPersonAnalysis } from '../types';
+import { PeopleResultsDisplay } from './PeopleResultsDisplay';
 
 export interface ResultsDisplayProps {
-  analysis: DishAnalysis;
+  analysis: AnalysisResult;
   isLoading: boolean;
+  mode?: AnalysisMode;
 }
 
 /** Color map for ingredient categories */
@@ -118,25 +121,33 @@ function NutritionBar({ label, value, max, unit }: { label: string; value: numbe
 /*  Main Component                                                     */
 /* ------------------------------------------------------------------ */
 
-export function ResultsDisplay({ analysis, isLoading }: ResultsDisplayProps) {
+export function ResultsDisplay({ analysis, isLoading, mode }: ResultsDisplayProps) {
   if (isLoading) {
+    if (mode === 'people') {
+      return <PeopleResultsDisplay analysis={null as unknown as import('../types').PersonAnalysis} isLoading={true} />;
+    }
     return <LoadingSkeleton />;
   }
 
-  const { nutrition } = analysis;
+  if (mode === 'people' && isPersonAnalysis(analysis)) {
+    return <PeopleResultsDisplay analysis={analysis} isLoading={false} />;
+  }
+
+  const dishAnalysis = analysis as DishAnalysis;
+  const { nutrition } = dishAnalysis;
   const nutritionKeys = ['calories', 'protein', 'carbs', 'fat', 'fiber'] as const;
 
   return (
     <div style={styles.container} data-testid="results-display">
       {/* Dish Name */}
       <section style={styles.section}>
-        <h1 style={styles.dishName} data-testid="dish-name">{analysis.dishName}</h1>
-        {!analysis.matchedFromMenu && (
+        <h1 style={styles.dishName} data-testid="dish-name">{dishAnalysis.dishName}</h1>
+        {!dishAnalysis.matchedFromMenu && (
           <p style={styles.notOnMenu}>Not on tonight's menu — best-effort analysis</p>
         )}
-        {analysis.matchedFromMenu && (
+        {dishAnalysis.matchedFromMenu && (
           <p style={styles.confidence}>
-            {Math.round(analysis.confidence * 100)}% match confidence
+            {Math.round(dishAnalysis.confidence * 100)}% match confidence
           </p>
         )}
       </section>
@@ -145,7 +156,7 @@ export function ResultsDisplay({ analysis, isLoading }: ResultsDisplayProps) {
       <section style={styles.section}>
         <h2 style={styles.sectionTitle}>Health Insights</h2>
         <ul style={styles.insightsList} data-testid="health-insights">
-          {analysis.healthInsights.map((insight, i) => (
+          {dishAnalysis.healthInsights.map((insight, i) => (
             <li key={i} style={styles.insightItem} data-testid="health-insight">
               <span style={styles.insightBullet} aria-hidden="true">✦</span>
               {insight}
@@ -158,7 +169,7 @@ export function ResultsDisplay({ analysis, isLoading }: ResultsDisplayProps) {
       <section style={styles.section}>
         <h2 style={styles.sectionTitle}>Ingredients</h2>
         <div style={styles.ingredientsGrid} data-testid="ingredients-grid">
-          {analysis.ingredients.map((ing, i) => (
+          {dishAnalysis.ingredients.map((ing, i) => (
             <IngredientCard key={`${ing.name}-${i}`} ingredient={ing} />
           ))}
         </div>

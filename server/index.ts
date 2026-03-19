@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { loadMenu, getMenu } from './services/menuService.ts';
 import { analyzeDish } from './services/dishAnalyzer.ts';
+import { analyzePerson } from './services/peopleAnalyzer.ts';
 import type { DishPhoto } from '../src/types/index.ts';
 
 const REQUIRED_ENV_VARS = [
@@ -60,6 +61,33 @@ app.post('/api/analyze', async (req, res) => {
     res.json(analysis);
   } catch (err) {
     console.error('Analysis failed:', err);
+    res.status(500).json({
+      error: "We couldn't analyze that photo. Please try again.",
+    });
+  }
+});
+
+app.post('/api/analyze-person', async (req, res) => {
+  try {
+    const { imageData } = req.body as { imageData?: string };
+
+    if (!imageData || typeof imageData !== 'string') {
+      res.status(400).json({
+        error: 'Missing or invalid imageData. Provide a base64-encoded image string.',
+      });
+      return;
+    }
+
+    const photo: DishPhoto = {
+      imageData,
+      capturedAt: new Date().toISOString(),
+      dimensions: { width: 0, height: 0 },
+    };
+
+    const analysis = await analyzePerson(photo);
+    res.json(analysis);
+  } catch (err) {
+    console.error('Person analysis failed:', err);
     res.status(500).json({
       error: "We couldn't analyze that photo. Please try again.",
     });
