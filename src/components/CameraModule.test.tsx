@@ -48,17 +48,22 @@ afterEach(() => {
 });
 
 describe('CameraModule', () => {
-  it('renders an "Open Camera" button initially', () => {
-    render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    expect(screen.getByText('Open Camera')).toBeInTheDocument();
-  });
-
-  it('requests camera access with rear camera and indoor lighting constraints when button is clicked', async () => {
+  it('auto-requests camera access on mount', async () => {
     const mockStream = createMockStream();
     vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
+
+    await waitFor(() => {
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('requests camera access with rear camera, indoor lighting, and zoom constraints', async () => {
+    const mockStream = createMockStream();
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
+
+    render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
 
     await waitFor(() => {
       expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
@@ -71,6 +76,8 @@ describe('CameraModule', () => {
     expect(videoConstraints.facingMode).toEqual({ ideal: 'environment' });
     // Indoor lighting: white balance
     expect(videoConstraints.whiteBalance).toEqual({ ideal: 'auto' });
+    // Zoom: prevent mobile telephoto lens default
+    expect(videoConstraints.zoom).toEqual({ ideal: 1 });
     // No audio
     expect(constraints.audio).toBe(false);
   });
@@ -80,7 +87,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Capture photo' })).toBeInTheDocument();
@@ -98,7 +104,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(deniedException);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={onError} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByText('Camera Access Needed')).toBeInTheDocument();
@@ -124,7 +129,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(deniedException);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByText('On iPhone (Safari):')).toBeInTheDocument();
@@ -141,7 +145,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(deniedException);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByText('On Android (Chrome):')).toBeInTheDocument();
@@ -153,7 +156,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(deniedException);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByText('Try Again')).toBeInTheDocument();
@@ -178,7 +180,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockRejectedValue(new Error('No camera'));
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={onError} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(
@@ -193,7 +194,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
 
     render(<CameraModule onPhotoCapture={onPhotoCapture} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Capture photo' })).toBeInTheDocument();
@@ -222,7 +222,6 @@ describe('CameraModule', () => {
     vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
 
     render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
-    fireEvent.click(screen.getByText('Open Camera'));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Capture photo' })).toBeInTheDocument();

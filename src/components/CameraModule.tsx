@@ -27,6 +27,7 @@ const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
     // @ts-expect-error - advanced constraints not in all TS defs
     whiteBalance: { ideal: 'auto' },
     exposureMode: { ideal: 'continuous' },
+    zoom: { ideal: 1 },
   },
   audio: false,
 };
