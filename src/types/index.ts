@@ -1,3 +1,5 @@
+export type AnalysisMode = 'food' | 'people';
+
 export interface DishPhoto {
   imageData: string; // base64-encoded JPEG
   capturedAt: string; // ISO 8601 timestamp
@@ -36,6 +38,33 @@ export interface DishAnalysis {
   summary: string; // Brief text for TTS (under 50 words)
 }
 
+export interface HairstyleDetails {
+  style: string;
+  color: string;
+  length: string;
+  texture: string;
+  notableFeatures: string[];
+}
+
+export interface PersonAnalysis {
+  personDescription: string;
+  hairstyleVerdict: string;
+  hairstyleRating: number; // 0-10
+  hairstyleDetails: HairstyleDetails;
+  styleCommentary: string[];
+  summary: string; // Brief text for TTS (under 50 words)
+}
+
+export type AnalysisResult = DishAnalysis | PersonAnalysis;
+
+export function isPersonAnalysis(result: AnalysisResult): result is PersonAnalysis {
+  return 'personDescription' in result && 'hairstyleVerdict' in result;
+}
+
+export function isDishAnalysis(result: AnalysisResult): result is DishAnalysis {
+  return 'dishName' in result && 'ingredients' in result;
+}
+
 export interface MenuItem {
   id: string;
   dishName: string;
@@ -54,10 +83,11 @@ export interface ValidationResult {
 
 export interface AppState {
   phase: 'welcome' | 'camera' | 'analyzing' | 'results';
+  analysisMode: AnalysisMode;
   menu: MenuItem[];
   menuLoaded: boolean;
   currentPhoto: DishPhoto | null;
-  currentAnalysis: DishAnalysis | null;
+  currentAnalysis: AnalysisResult | null;
   error: AppError | null;
 }
 

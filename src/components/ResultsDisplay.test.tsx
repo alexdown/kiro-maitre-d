@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ResultsDisplay } from './ResultsDisplay';
-import type { DishAnalysis } from '../types';
+import type { DishAnalysis, PersonAnalysis } from '../types';
 
 function makeAnalysis(overrides: Partial<DishAnalysis> = {}): DishAnalysis {
   return {
-    dishName: 'Phở Bò',
+    dishName: 'Pho Bo',
     matchedFromMenu: true,
     confidence: 0.95,
     ingredients: [
@@ -30,6 +30,27 @@ function makeAnalysis(overrides: Partial<DishAnalysis> = {}): DishAnalysis {
   };
 }
 
+function makePersonAnalysis(overrides: Partial<PersonAnalysis> = {}): PersonAnalysis {
+  return {
+    personDescription: 'A confident professional',
+    hairstyleVerdict: 'Bold and unapologetic',
+    hairstyleRating: 8,
+    hairstyleDetails: {
+      style: 'undercut',
+      color: 'dark brown',
+      length: 'medium',
+      texture: 'wavy',
+      notableFeatures: ['fade', 'highlights'],
+    },
+    styleCommentary: [
+      'The undercut is well-maintained',
+      'Highlights add dimension',
+    ],
+    summary: 'A bold undercut with great texture.',
+    ...overrides,
+  };
+}
+
 describe('ResultsDisplay', () => {
   it('shows loading skeleton when isLoading is true', () => {
     const analysis = makeAnalysis();
@@ -42,7 +63,7 @@ describe('ResultsDisplay', () => {
   it('renders dish name (Req 5.1)', () => {
     render(<ResultsDisplay analysis={makeAnalysis()} isLoading={false} />);
 
-    expect(screen.getByTestId('dish-name')).toHaveTextContent('Phở Bò');
+    expect(screen.getByTestId('dish-name')).toHaveTextContent('Pho Bo');
   });
 
   it('renders all ingredient names (Req 5.1)', () => {
@@ -137,5 +158,76 @@ describe('ResultsDisplay', () => {
     render(<ResultsDisplay analysis={analysis} isLoading={false} />);
 
     expect(screen.queryByTestId('nutrition-highlights')).not.toBeInTheDocument();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  People Mode Tests                                                  */
+  /* ------------------------------------------------------------------ */
+
+  it('shows people loading skeleton when mode is people and isLoading', () => {
+    const analysis = makePersonAnalysis();
+    render(<ResultsDisplay analysis={analysis} isLoading={true} mode="people" />);
+
+    expect(screen.getByTestId('people-results-loading')).toBeInTheDocument();
+    expect(screen.queryByTestId('results-loading')).not.toBeInTheDocument();
+  });
+
+  it('renders person description in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    expect(screen.getByTestId('person-description')).toHaveTextContent('A confident professional');
+  });
+
+  it('renders hairstyle verdict in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    expect(screen.getByTestId('hairstyle-verdict')).toHaveTextContent('Bold and unapologetic');
+  });
+
+  it('renders hairstyle rating in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    expect(screen.getByTestId('rating-value')).toHaveTextContent('8/10');
+  });
+
+  it('renders hairstyle details in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    const cards = screen.getAllByTestId('detail-card');
+    expect(cards).toHaveLength(4);
+  });
+
+  it('renders notable features in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    const features = screen.getAllByTestId('notable-feature');
+    expect(features).toHaveLength(2);
+    expect(features[0]).toHaveTextContent('fade');
+    expect(features[1]).toHaveTextContent('highlights');
+  });
+
+  it('renders style commentary in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    const comments = screen.getAllByTestId('style-comment');
+    expect(comments).toHaveLength(2);
+    expect(comments[0]).toHaveTextContent('The undercut is well-maintained');
+    expect(comments[1]).toHaveTextContent('Highlights add dimension');
+  });
+
+  it('renders food mode by default even with PersonAnalysis when mode is food', () => {
+    render(<ResultsDisplay analysis={makeAnalysis()} isLoading={false} mode="food" />);
+
+    expect(screen.getByTestId('results-display')).toBeInTheDocument();
+    expect(screen.queryByTestId('people-results-display')).not.toBeInTheDocument();
+  });
+
+  it('renders rating progress bar with correct aria attributes in people mode', () => {
+    render(<ResultsDisplay analysis={makePersonAnalysis()} isLoading={false} mode="people" />);
+
+    const progressBar = screen.getByRole('progressbar');
+    expect(progressBar).toHaveAttribute('aria-valuenow', '8');
+    expect(progressBar).toHaveAttribute('aria-valuemin', '0');
+    expect(progressBar).toHaveAttribute('aria-valuemax', '10');
   });
 });
