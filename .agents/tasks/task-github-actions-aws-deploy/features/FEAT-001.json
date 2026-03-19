@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create a CloudFormation template that provisions the GitHub Actions OIDC identity provider and an IAM role for GitHub Actions to assume when deploying to AWS account 128955061070. This is a prerequisite for the GitHub Actions workflows - the user will deploy this stack once manually before the workflows can run.",
+  "status": "in_progress",
+  "steps": [
+    "Create infra/cfn-github-oidc.yaml - a CloudFormation template that provisions: (1) an AWS::IAM::OIDCProvider for token.actions.githubusercontent.com (thumbprint: 6938fd4d98bab03faadb97b34396831e3780aea1, audience: sts.amazonaws.com), (2) an AWS::IAM::Role that GitHub Actions can assume via OIDC. The role's trust policy should restrict to the specific repo (alexdown/kiro-maitre-d) and the main branch. The role needs permissions for: s3:PutObject, s3:DeleteObject, s3:ListBucket on the frontend bucket (dinner-ai-frontend-128955061070), cloudfront:CreateInvalidation on distribution E1GLXJDU2EWC9Z, lambda:UpdateFunctionCode on dinner-ai-api, s3:PutObject on any bucket for Lambda zip uploads (or a specific bucket parameter), cloudformation:* for deploying the backend stack, iam:PassRole for Lambda role, and sts:GetCallerIdentity. Use Parameters for GitHubOrg (default: alexdown), GitHubRepo (default: kiro-maitre-d), and optionally S3LambdaBucket.",
+    "Add a Parameters section with: GitHubOrg (String, default alexdown), GitHubRepo (String, default kiro-maitre-d), FrontendBucket (String, default dinner-ai-frontend-128955061070), CloudFrontDistributionId (String, default E1GLXJDU2EWC9Z), LambdaFunctionName (String, default dinner-ai-api)",
+    "Add Outputs section that exports the IAM role ARN - this ARN will be used as the AWS_DEPLOY_ROLE_ARN GitHub secret",
+    "Ensure the OIDC provider thumbprint list includes the well-known GitHub OIDC thumbprints",
+    "Use least-privilege IAM policies - separate policy statements for S3 frontend, S3 Lambda, CloudFront, Lambda, and CloudFormation"
+  ],
+  "acceptance_criteria": [
+    "infra/cfn-github-oidc.yaml exists and is valid CloudFormation YAML",
+    "The template provisions an OIDC provider for token.actions.githubusercontent.com",
+    "The IAM role trust policy restricts to repo:alexdown/kiro-maitre-d:ref:refs/heads/main",
+    "The IAM role has least-privilege permissions for S3 sync, CloudFront invalidation, Lambda update, and CloudFormation deploy",
+    "The template has Outputs that export the role ARN"
+  ],
+  "verification": [
+    "Read infra/cfn-github-oidc.yaml and verify it contains all required resources (OIDCProvider, IAM Role with policies)",
+    "Verify the trust policy condition restricts to the correct repo and branch",
+    "Verify IAM policy statements cover: S3 (frontend bucket), CloudFront invalidation, Lambda update-function-code, S3 (Lambda zip), CloudFormation deploy"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
