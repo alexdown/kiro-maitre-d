@@ -97,7 +97,53 @@ aws cloudformation deploy `
 | `AGENT_PROMPT_PATH` | Lambda env (set in CFN) | Path to agent-prompt.json inside the zip |
 | `NODE_OPTIONS` | Lambda env (set in CFN) | `--enable-source-maps` |
 
-## 5. Gotchas
+## 5. CI/CD (GitHub Actions)
+
+Pushes to `main` trigger automatic deployments via two GitHub Actions workflows:
+
+| Workflow | File | Trigger paths | What it does |
+|---|---|---|---|
+| Deploy Frontend | `.github/workflows/deploy-frontend.yml` | `src/**`, `public/**`, `index.html`, `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json` | Builds the SPA, syncs to S3, invalidates CloudFront |
+| Deploy Backend | `.github/workflows/deploy-backend.yml` | `server/**`, `config/**`, `infra/cfn-backend.yaml` | Builds Lambda bundle with esbuild, zips it, updates the Lambda function |
+
+Both workflows run `npm test` before deploying. Both use OIDC-based authentication (no static access keys).
+
+### One-time OIDC setup
+
+Before the workflows can authenticate with AWS, you need to deploy the OIDC stack once:
+
+```bash
+aws cloudformation deploy \
+  --template-file infra/cfn-github-oidc.yaml \
+  --stack-name github-oidc-deploy-role \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --region us-east-1
+```
+
+Then copy the output role ARN to GitHub:
+
+```bash
+# Get the role ARN from the stack outputs
+aws cloudformation describe-stacks \
+  --stack-name github-oidc-deploy-role \
+  --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue" \
+  --output text \
+  --region us-east-1
+```
+
+Add it as a GitHub repository secret named `AWS_DEPLOY_ROLE_ARN` under **Settings > Secrets and variables > Actions**.
+
+### Required GitHub secrets
+
+| Secret | Description |
+|---|---|
+| `AWS_DEPLOY_ROLE_ARN` | ARN of the IAM role created by `infra/cfn-github-oidc.yaml` |
+
+### Manual deployments
+
+Both workflows support `workflow_dispatch`, so you can trigger a deploy manually from the GitHub Actions tab without pushing code.
+
+## 6. Gotchas
 
 - The apostrophe in "Maitre D'" must be escaped in YAML (use double quotes around the value). See `cfn-backend.yaml` Description field.
 - CloudFront custom error responses rewrite 403/404 → `/index.html` (SPA routing).
