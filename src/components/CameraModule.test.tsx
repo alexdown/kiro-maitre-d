@@ -1,13 +1,25 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { CameraModule } from './CameraModule';
+import { CameraModule, applyMinimumZoom } from './CameraModule';
 
 // Mock MediaStream and tracks
-function createMockStream() {
-  const track = { stop: vi.fn(), kind: 'video' as const };
+function createMockStream(opts?: { zoomCapabilities?: { min: number; max: number } }) {
+  const applyConstraints = vi.fn().mockResolvedValue(undefined);
+  const track = {
+    stop: vi.fn(),
+    kind: 'video' as const,
+    ...(opts?.zoomCapabilities
+      ? {
+          getCapabilities: () => ({ zoom: opts.zoomCapabilities }),
+          applyConstraints,
+        }
+      : {}),
+  };
   return {
     getTracks: () => [track],
+    getVideoTracks: () => [track],
     _track: track,
+    _applyConstraints: applyConstraints,
   } as unknown as MediaStream;
 }
 
@@ -232,5 +244,83 @@ describe('CameraModule', () => {
     await waitFor(() => {
       expect(track.stop).toHaveBeenCalled();
     });
+  });
+
+  it('applies minimum zoom after camera stream is acquired on mobile', async () => {
+    const mockStream = createMockStream({ zoomCapabilities: { min: 1, max: 10 } });
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValue(mockStream);
+
+    render(<CameraModule onPhotoCapture={vi.fn()} onError={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Capture photo' })).toBeInTheDocument();
+    });
+
+    const applyConstraints = (mockStream as unknown as { _applyConstraints: ReturnType<typeof vi.fn> })._applyConstraints;
+    expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 1 }] });
+  });
+});
+
+describe('applyMinimumZoom', () => {
+  it('applies minimum zoom when track supports zoom capabilities', async () => {
+    const applyConstraints = vi.fn().mockResolvedValue(undefined);
+    const track = {
+      getCapabilities: () => ({ zoom: { min: 1, max: 10 } }),
+      applyConstraints,
+    };
+    const stream = {
+      getVideoTracks: () => [track],
+    } as unknown as MediaStream;
+
+    await applyMinimumZoom(stream);
+
+    expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 1 }] });
+  });
+
+  it('does nothing when zoom is not in track capabilities', async () => {
+    const applyConstraints = vi.fn();
+    const track = {
+      getCapabilities: () => ({ width: { min: 640, max: 1920 } }),
+      applyConstraints,
+    };
+    const stream = {
+      getVideoTracks: () => [track],
+    } as unknown as MediaStream;
+
+    await applyMinimumZoom(stream);
+
+    expect(applyConstraints).not.toHaveBeenCalled();
+  });
+
+  it('does not throw when applyConstraints rejects', async () => {
+    const track = {
+      getCapabilities: () => ({ zoom: { min: 1, max: 5 } }),
+      applyConstraints: vi.fn().mockRejectedValue(new Error('Constraint error')),
+    };
+    const stream = {
+      getVideoTracks: () => [track],
+    } as unknown as MediaStream;
+
+    await expect(applyMinimumZoom(stream)).resolves.toBeUndefined();
+  });
+
+  it('does not throw when stream has no video tracks', async () => {
+    const stream = {
+      getVideoTracks: () => [],
+    } as unknown as MediaStream;
+
+    await expect(applyMinimumZoom(stream)).resolves.toBeUndefined();
+  });
+
+  it('does not throw when getCapabilities is not available on track', async () => {
+    const track = {
+      applyConstraints: vi.fn(),
+      // getCapabilities intentionally omitted
+    };
+    const stream = {
+      getVideoTracks: () => [track],
+    } as unknown as MediaStream;
+
+    await expect(applyMinimumZoom(stream)).resolves.toBeUndefined();
   });
 });
