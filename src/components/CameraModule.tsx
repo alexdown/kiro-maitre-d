@@ -92,6 +92,30 @@ function PermissionInstructions() {
   );
 }
 
+/**
+ * Resets the camera zoom to the minimum supported level.
+ * On mobile devices with multi-lens cameras, getUserMedia often defaults
+ * to a telephoto lens with high zoom. This forces the widest (1x) view.
+ * Best-effort -- silently no-ops if zoom is unsupported or fails.
+ */
+export async function applyMinimumZoom(stream: MediaStream): Promise<void> {
+  try {
+    const [track] = stream.getVideoTracks();
+    if (!track) return;
+
+    // getCapabilities() and zoom are not in all TypeScript definitions
+    // @ts-expect-error - getCapabilities not in all TS defs
+    const capabilities = track.getCapabilities?.();
+    if (!capabilities?.zoom) return;
+
+    const minZoom = capabilities.zoom.min;
+    // @ts-expect-error - zoom constraint not in all TS defs
+    await track.applyConstraints({ advanced: [{ zoom: minZoom }] });
+  } catch {
+    // Best-effort: zoom adjustment is not critical
+  }
+}
+
 export function CameraModule({ onPhotoCapture, onError }: CameraModuleProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -112,6 +136,9 @@ export function CameraModule({ onPhotoCapture, onError }: CameraModuleProps) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
       streamRef.current = stream;
+
+      // Reset zoom to minimum to prevent telephoto lens default on mobile
+      await applyMinimumZoom(stream);
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
